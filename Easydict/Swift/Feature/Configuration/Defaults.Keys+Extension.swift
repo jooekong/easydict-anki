@@ -78,10 +78,10 @@ extension Defaults.Keys {
         "EZConfiguration_kPreferYoudaoTTSForEnglishWordKey",
         default: true
     )
-    static let showGoogleQuickLink = Key<Bool>("EZConfiguration_kShowGoogleLinkKey", default: true)
-    static let showEudicQuickLink = Key<Bool>("EZConfiguration_kShowEudicLinkKey", default: true)
+    static let showGoogleQuickLink = Key<Bool>("EZConfiguration_kShowGoogleLinkKey", default: false)
+    static let showEudicQuickLink = Key<Bool>("EZConfiguration_kShowEudicLinkKey", default: false)
     static let showAppleDictionaryQuickLink = Key<Bool>(
-        "EZConfiguration_kShowAppleDictionaryLinkKey", default: true
+        "EZConfiguration_kShowAppleDictionaryLinkKey", default: false
     )
     static let showAnkiQuickLink = Key<Bool>("EZConfiguration_kShowAnkiLinkKey", default: true)
     static let ankiDeckName = Key<String>("EZConfiguration_kAnkiDeckNameKey", default: "Easydict")

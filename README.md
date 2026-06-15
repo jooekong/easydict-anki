@@ -1,3 +1,28 @@
+# Easydict · 划词收藏到 Anki
+
+> 这是一个给 [Easydict](https://github.com/tisfeng/Easydict) 加了「划词一键收藏到 Anki」功能的 fork。
+
+## 这个项目的意义
+
+用 Easydict 划词查英文单词很顺手，但**查完就忘、没有沉淀**；想正经背单词又得切到 Anki 手动建卡，麻烦到根本不会坚持。这个 fork 把两者打通——**查词的同时一键把生词存进 Anki 生词本**，查即建卡，积累自然发生。
+
+**核心设计：「读」和「背」分离**
+
+- **阅读理解**：用你配置的任何翻译服务（DeepSeek / GPT 等大模型——流畅、能解释语境）
+- **收藏入 Anki**：点按钮时自动改用**有道词典**取结构化数据（音标 + 词性 + 简洁释义）。大模型的输出是解释性长文，塞进记忆卡又啰嗦又没音标；词典数据才是为背诵而生的。
+
+**怎么用**：Easydict 结果窗口标题栏点 Anki 按钮 → 当前词存入 Anki：
+
+- 正面：单词 + 音标 + 点击发音（Anki 内置 TTS）
+- 背面：词性释义 + 近义词
+- 自动建牌组/牌型、防重复；牌组名、按钮显隐都可配
+
+前置：装 [AnkiConnect](https://ankiweb.net/shared/info/2055492159)（插件代码 `2055492159`），用时保持 Anki 运行。详见 [docs/anki-collect.md](docs/anki-collect.md)。
+
+---
+
+下面是原 Easydict 项目说明 ⬇️
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/tisfeng/ImageBed/main/uPic/icon_512x512@2x.png" height="256">
   <h1 align="center">Easydict</h1>
