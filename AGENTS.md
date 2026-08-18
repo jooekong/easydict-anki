@@ -16,43 +16,6 @@ translation, and OCR screenshot translation.
 - Supports macOS 13.0+.
 - Uses SwiftUI for all new UI components and views.
 
-### Directory Structure
-
-```
-Easydict/
-├── Easydict/                         # App source root
-│   ├── App/                       # App entry, pch, bridge, plist, assets, localization
-│   │
-│   ├── Swift/                     # Swift source root
-│   │   ├── Feature/               # Product feature modules
-│   │   │   ├── ActionManager/     # Action routing and execution
-│   │   │   ├── Screenshot/        # Screenshot feature
-│   │   │   ├── Shortcut/          # Keyboard shortcut model and UI
-│   │   │   └── ...                # Other product features
-│   │   │
-│   │   ├── Service/               # Translation and AI provider implementations
-│   │   │   ├── Model/             # Service request and response models
-│   │   │   ├── Google/            # Google translation service
-│   │   │   ├── OpenAI/            # OpenAI-compatible service integration
-│   │   │   └── ...                # Other translation and AI services
-│   │   │
-│   │   ├── Model/                 # Shared app data models
-│   │   ├── Utility/               # Cross-feature utilities and helpers
-│   │   │   ├── EventMonitor/      # Global event monitoring and triggers
-│   │   │   ├── Extensions/        # Swift, AppKit, SwiftUI, Foundation extensions
-│   │   │   └── ...                # Other shared utilities
-│   │   │
-│   │   └── View/                  # Shared SwiftUI and AppKit-facing views
-│   │
-│   └── objc/                      # Legacy code - maintenance only
-│       ├── Libraries/             # Bundled legacy helper libraries
-│       ├── Utility/               # Legacy helper categories and utilities
-│       └── ViewController/        # Legacy window and query controllers
-│
-├── EasydictTests/                    # Unit tests
-└── Pods/                          # CocoaPods dependencies and integration project
-```
-
 ### Build and Test Commands
 
 Run `xcodebuild` only when:
@@ -76,53 +39,6 @@ state, use an temporary external DerivedData directory instead of a repo-local o
 
 After the build or test completes, remove that DerivedData directory before
 finishing the task.
-
-Common build and test commands:
-
-```bash
-# Build
-xcodebuild build \
-  -workspace Easydict.xcworkspace \
-  -scheme Easydict | xcbeautify
-
-# Test (builds and runs a test in one command)
-xcodebuild test \
-  -workspace Easydict.xcworkspace \
-  -scheme Easydict \
-  -only-testing:EasydictTests/UtilityFunctionsTests/testAES | xcbeautify
-
-# Build for testing
-xcodebuild build-for-testing \
-  -workspace Easydict.xcworkspace \
-  -scheme Easydict | xcbeautify
-
-# e.g. run specific test class, -only-testing:<Target>/<TestClass>
-xcodebuild test-without-building \
-  -workspace Easydict.xcworkspace \
-  -scheme Easydict \
-  -only-testing:EasydictTests/UtilityFunctionsTests | xcbeautify
-
-# e.g. run specific test method, -only-testing:<Target>/<TestClass>/<testMethod>
-xcodebuild test-without-building \
-  -workspace Easydict.xcworkspace \
-  -scheme Easydict \
-  -only-testing:EasydictTests/UtilityFunctionsTests/testAES | xcbeautify
-```
-
-Recommended usage:
-
-- `build`: default validation when `xcodebuild` validation is required.
-- `test`: simplest one-shot test run; builds and runs tests in one command.
-- When unit test source files change, use `xcodebuild test` for the first validation.
-  Scope it with `-only-testing:<Target>/<TestSuiteOrClass>` for the changed test when
-  possible; if the mapping is unclear, run the relevant broader test target or suite.
-- `build-for-testing` + `test-without-building`: preferred when rerunning the same tests
-  repeatedly.
-- `test-without-building` requires a compatible prior `build-for-testing` with the same
-  workspace, scheme, destination, configuration, and DerivedData location.
-- If code or build settings changed, rerun `build-for-testing` before
-  `test-without-building`.
-- Prefer `-only-testing:` when debugging a specific test class or method.
 
 ### Localization
 
@@ -321,30 +237,3 @@ habits.
 Always use the OpenAI developer documentation MCP server if you need to work with the
 OpenAI API, ChatGPT Apps SDK, Codex, or related developer tools.
 
-### Agent Working Principles
-
-#### Think Before Coding
-
-- State assumptions, uncertainties, and tradeoffs before implementation.
-- If requirements are unclear or have multiple plausible interpretations, ask before
-  choosing. Mention simpler alternatives when they exist.
-
-#### Simplicity First
-
-- Implement the minimum solution that satisfies the request. Avoid speculative features,
-  single-use abstractions, and unrequested configurability.
-- If a solution grows beyond the real problem, simplify it before delivering.
-
-#### Surgical Changes
-
-- Touch only files and lines needed for the current request. Match existing style and
-  avoid opportunistic refactors or comment and format churn.
-- Remove only imports, variables, functions, or files made unused by the current change.
-  Mention unrelated cleanup opportunities instead of doing them.
-
-#### Goal-Driven Execution
-
-- Translate tasks into verifiable success criteria and keep working until those criteria
-  are met or a blocker is clear.
-- For multi-step work, state a brief plan and validate with relevant tests, checks,
-  builds, or manual inspection.
