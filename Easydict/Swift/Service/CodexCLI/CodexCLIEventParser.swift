@@ -49,7 +49,18 @@ private func isCodexAuthenticationMessage(_ message: String) -> Bool {
         || lowercased.contains("not authenticated")
         || lowercased.contains("openai_api_key")
         || lowercased.contains("invalid api key")
-        || lowercased.contains("401")
+        || (lowercased.contains("401")
+            && (lowercased.contains("unauthorized") || lowercased.contains("auth")))
+}
+
+/// Returns `true` when a message indicates malformed stored credential data.
+private func isCodexCredentialDataMessage(_ message: String) -> Bool {
+    let lowercased = message.lowercased()
+    return lowercased.contains("invalid date")
+        || lowercased.contains("invalide date")
+        || lowercased.contains("invalid datetime")
+        || lowercased.contains("invalid timestamp")
+        || lowercased.contains("invalid last_refresh")
 }
 
 /// Returns `true` when a message indicates quota or rate-limit failure.
@@ -99,6 +110,7 @@ func parseCodexError(fromStdout stdout: String, stderr: String) -> CodexCLIError
     var stdoutAuthMessage: String?
     var stdoutQuotaMessage: String?
     var stdoutGenericMessage: String?
+    var stdoutCredentialMessage: String?
     let decoder = JSONDecoder()
 
     for line in stdout.components(separatedBy: "\n") where !line.isEmpty {
@@ -120,6 +132,9 @@ func parseCodexError(fromStdout stdout: String, stderr: String) -> CodexCLIError
         // keyword tends to be the root cause; later cascade messages would
         // mask that signal.
         stdoutGenericMessage = message
+        if stdoutCredentialMessage == nil, isCodexCredentialDataMessage(message) {
+            stdoutCredentialMessage = message
+        }
         if stdoutAuthMessage == nil, isCodexAuthenticationMessage(message) {
             stdoutAuthMessage = message
         }
@@ -128,6 +143,9 @@ func parseCodexError(fromStdout stdout: String, stderr: String) -> CodexCLIError
         }
     }
 
+    if let stdoutCredentialMessage {
+        return .cliError(message: stdoutCredentialMessage)
+    }
     if stdoutAuthMessage != nil {
         return .notLoggedIn
     }
@@ -143,6 +161,9 @@ func parseCodexError(fromStdout stdout: String, stderr: String) -> CodexCLIError
         .joined(separator: "\n")
         .trimmingCharacters(in: .whitespacesAndNewlines)
 
+    if isCodexCredentialDataMessage(cleaned) {
+        return .cliError(message: cleaned)
+    }
     if isCodexAuthenticationMessage(cleaned) {
         return .notLoggedIn
     }

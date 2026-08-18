@@ -117,10 +117,10 @@ final class CodexCLIRunner: @unchecked Sendable {
 
     /// Builds the subprocess environment for the Codex CLI invocation.
     ///
-    /// Parent values win, but Finder / Dock launches often miss shell-profile values.
-    /// The login-shell environment only fills allowlisted auth, Codex home, and proxy
-    /// variables that are absent from the parent. `PATH` is merged separately so npm
-    /// shebang shims (`#!/usr/bin/env node`) can resolve `node`.
+    /// Non-empty parent values win, but Finder / Dock launches often miss shell-profile
+    /// values. The login-shell environment fills allowlisted auth, Codex home, and proxy
+    /// variables that are absent or empty in the parent. `PATH` is merged separately so
+    /// npm shebang shims (`#!/usr/bin/env node`) can resolve `node`.
     static func buildProcessEnvironment(
         inheritedEnvironment: [String: String] = ProcessInfo.processInfo.environment,
         loginShellEnvironment: [String: String]? = CodexCLIRunner.loginShellEnvironment()
@@ -133,13 +133,12 @@ final class CodexCLIRunner: @unchecked Sendable {
         }
 
         for key in loginShellEnvironmentKeys where key != "PATH" {
-            guard environment[key] == nil,
-                  let value = loginShellEnvironment?[key],
-                  !value.isEmpty
-            else {
-                continue
+            guard !isNonEmptyEnvironmentValue(environment[key]) else { continue }
+            if let value = loginShellEnvironment?[key], !value.isEmpty {
+                environment[key] = value
+            } else {
+                environment.removeValue(forKey: key)
             }
-            environment[key] = value
         }
 
         return environment
@@ -498,6 +497,11 @@ final class CodexCLIRunner: @unchecked Sendable {
         default:
             return ""
         }
+    }
+
+    private static func isNonEmptyEnvironmentValue(_ value: String?) -> Bool {
+        guard let value else { return false }
+        return !value.isEmpty
     }
 
     private static func configuredProcess(for configuration: CodexProcessConfiguration)

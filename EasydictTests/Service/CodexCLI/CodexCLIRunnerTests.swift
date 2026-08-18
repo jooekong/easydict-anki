@@ -207,6 +207,21 @@ struct CodexCLIRunnerTests {
         #expect(error == .notLoggedIn)
     }
 
+    @Test("parseCodexError preserves invalid date auth-file failures")
+    func parseErrorPreservesInvalidDateFailure() {
+        let line =
+            #"{"type":"turn.failed","error":{"message":"failed to load auth.json: invalid date","code":"unauthorized"}}"#
+        let error = parseCodexError(fromStdout: line, stderr: "")
+        #expect(error == .cliError(message: "failed to load auth.json: invalid date"))
+    }
+
+    @Test("parseCodexError preserves invalid date stderr failures")
+    func parseErrorPreservesInvalidDateStderr() {
+        let message = "Unauthorized while reading auth file: invalid date"
+        let error = parseCodexError(fromStdout: "", stderr: message)
+        #expect(error == .cliError(message: message))
+    }
+
     @Test("parseCodexError detects quota in turn.failed event")
     func parseErrorQuotaFromTurnFailed() {
         let line =
@@ -491,8 +506,8 @@ struct CodexCLIRunnerTests {
         #expect(env["FOO"] == "bar")
     }
 
-    @Test("buildProcessEnvironment keeps inherited values before login-shell values")
-    func buildEnvKeepsInheritedAllowlistedValues() {
+    @Test("buildProcessEnvironment fills empty inherited values from login shell")
+    func buildEnvFillsEmptyInheritedAllowlistedValues() {
         let env = CodexCLIRunner.buildProcessEnvironment(
             inheritedEnvironment: [
                 "OPENAI_API_KEY": "parent-key",
@@ -516,12 +531,27 @@ struct CodexCLIRunnerTests {
 
         #expect(env["OPENAI_API_KEY"] == "parent-key")
         #expect(env["CODEX_API_KEY"] == "parent-codex-key")
-        #expect(env["CODEX_ACCESS_TOKEN"] == "")
-        #expect(env["CODEX_HOME"] == "")
+        #expect(env["CODEX_ACCESS_TOKEN"] == "login-access-token")
+        #expect(env["CODEX_HOME"] == "/Users/test/.codex")
         #expect(env["CODEX_CA_CERTIFICATE"] == "parent-ca.pem")
         #expect(env["SSL_CERT_FILE"] == "login-ssl.pem")
         #expect(env["https_proxy"] == "http://parent.proxy")
         #expect(env["http_proxy"] == "http://login-lower.proxy")
+    }
+
+    @Test("buildProcessEnvironment removes empty allowlisted values without fallback")
+    func buildEnvRemovesEmptyAllowlistedValues() {
+        let env = CodexCLIRunner.buildProcessEnvironment(
+            inheritedEnvironment: [
+                "PATH": "/usr/bin",
+                "CODEX_ACCESS_TOKEN": "",
+                "CODEX_HOME": "",
+            ],
+            loginShellEnvironment: nil
+        )
+
+        #expect(env["CODEX_ACCESS_TOKEN"] == nil)
+        #expect(env["CODEX_HOME"] == nil)
     }
 
     // MARK: - loginShellEnvironmentCommand

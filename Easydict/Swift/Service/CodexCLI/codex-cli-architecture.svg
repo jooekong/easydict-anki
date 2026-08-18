@@ -38,7 +38,7 @@
   <rect x="320" y="120" width="200" height="92" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
   <text x="340" y="148" class="node-title">CodexCLIRunner</text>
   <text x="340" y="172" class="node-text">探测 codex 二进制</text>
-  <text x="340" y="192" class="node-text">读取 rc + allowlist env</text>
+  <text x="340" y="192" class="node-text">读取 rc + 补齐有效 env</text>
   <text x="340" y="208" class="node-text">启动子进程并读取 IO</text>
 
   <rect x="600" y="120" width="200" height="92" rx="8" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/>
@@ -75,8 +75,8 @@
   <rect x="660" y="430" width="260" height="110" rx="8" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
   <text x="680" y="458" class="node-title">parseCodexError</text>
   <text x="680" y="482" class="node-text">turn.failed / 退出码非零</text>
-  <text x="680" y="502" class="node-text">→ notLoggedIn / quotaExceeded</text>
-  <text x="680" y="522" class="node-text">/ cliError(message)</text>
+  <text x="680" y="502" class="node-text">凭据日期错误保留 message</text>
+  <text x="680" y="522" class="node-text">否则分类登录 / 配额错误</text>
 
   <!-- Arrows row 1 (forward) -->
   <line x1="240" y1="166" x2="320" y2="166" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>

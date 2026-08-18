@@ -181,6 +181,8 @@
           <code>which codex</code> 探测二进制路径并缓存，用
           <code>Process</code> 启动子进程并并行读取 stdout / stderr。子进程环境保留
           父进程变量，并只从登录 shell 补齐 Codex auth、home、custom CA 与代理 allowlist；
+          父进程里为空的 allowlist 变量会被登录 shell 的有效值替换，或从环境中移除，
+          避免空 <code>CODEX_HOME</code> / token 覆盖 Codex 默认凭据位置；
           zsh/bash 会先静默读取 <code>~/.zshrc</code> / <code>~/.bashrc</code>。线程安全的
           <code>cancel()</code> 用于在新查询替换或用户取消时立刻终止子进程。
         </li>
@@ -189,6 +191,9 @@
           <code>item.completed</code>（<code>agent_message</code>）→ 助手文本，
           <code>turn.completed.usage</code> → token 用量，
           <code>turn.failed</code> / <code>error</code> → 类型化错误。
+          凭据文件里的日期 / 时间戳解析错误会保留为
+          <code>cliError(message)</code>，不被后续 <code>401</code> /
+          <code>unauthorized</code> 文案折叠成登录提示。
           <code>error</code> 字段同时支持字符串和
           <code>{message,...}</code> 对象两种结构（Codex 0.128.x 实际行为）。
         </li>
@@ -222,7 +227,8 @@
           Runner 在后台 <code>Task.detached</code> 中探测二进制并启动子进程，参数为
           <code>exec --json --skip-git-repo-check --ephemeral --sandbox read-only
           -C &lt;tmp&gt; --disable &lt;feature&gt;... -- -</code>，并合并父环境与登录 shell
-          allowlist 环境变量；完整 prompt 写入 stdin，避免长文本触发 argv size limit。
+          allowlist 环境变量；空 allowlist 值不会覆盖登录 shell 或 Codex 默认值。
+          完整 prompt 写入 stdin，避免长文本触发 argv size limit。
         </li>
         <li>
           stdout 按行解析。<code>item.completed</code>
@@ -232,7 +238,8 @@
         </li>
         <li>
           子进程退出后，控制缓冲区用于解析 <code>turn.completed.usage</code>
-          与各类失败事件；成功退出时才把最后一条 agent message yield 给
+          与各类失败事件；凭据日期解析失败等本地数据错误保留原始 message，
+          成功退出时才把最后一条 agent message yield 给
           <code>StreamService</code>，失败或取消则不输出中间文本。
         </li>
         <li>
